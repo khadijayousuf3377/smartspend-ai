@@ -76,6 +76,111 @@ class WalletSummary {
   final String? safeToSpend;
 }
 
+// ---------------- AI insights (/insights/...) ----------------
+
+/// Reads a JSON number as double (the insights API sends plain numbers).
+double _d(dynamic v) => (v as num?)?.toDouble() ?? 0;
+
+/// 1234.5 → "Rs 1,234.50"
+String formatAmount(num v) => formatMoney(v.toStringAsFixed(2));
+
+class HealthFactor {
+  HealthFactor.fromJson(Map<String, dynamic> j)
+      : name = j['name'] as String,
+        points = _d(j['points']),
+        tip = j['tip'] as String;
+
+  final String name;
+  final double points; // 0..25
+  final String tip;
+}
+
+class HealthScore {
+  HealthScore.fromJson(Map<String, dynamic> j)
+      : score = (j['score'] as num).toInt(),
+        grade = j['grade'] as String,
+        factors = (j['factors'] as List).map((e) => HealthFactor.fromJson(e as Map<String, dynamic>)).toList();
+
+  final int score; // 0..100
+  final String grade; // Excellent | Good | Fair | Poor
+  final List<HealthFactor> factors;
+}
+
+class SafeToSpendInfo {
+  SafeToSpendInfo.fromJson(Map<String, dynamic> j)
+      : safeToSpend = _d(j['safe_to_spend']),
+        safePerDay = _d(j['safe_per_day']),
+        daysToSalary = (j['days_to_salary'] as num).toInt(),
+        reservedForEssentials = _d(j['reserved_for_essentials']);
+
+  final double safeToSpend;
+  final double safePerDay;
+  final int daysToSalary;
+  final double reservedForEssentials;
+}
+
+class SimulationResult {
+  SimulationResult.fromJson(Map<String, dynamic> j)
+      : verdict = j['verdict'] as String,
+        balanceAfter = _d(j['balance_after']),
+        safeAfter = _d(j['safe_to_spend_after']),
+        safePerDayAfter = _d(j['safe_per_day_after']),
+        message = j['message'] as String;
+
+  final String verdict; // SAFE | CAUTION | UNSAFE
+  final double balanceAfter;
+  final double safeAfter;
+  final double safePerDayAfter;
+  final String message;
+}
+
+class RescueStep {
+  RescueStep.fromJson(Map<String, dynamic> j)
+      : category = j['category'] as String,
+        spentLast30 = _d(j['spent_last_30_days']),
+        cut = _d(j['suggested_cut']),
+        message = j['message'] as String;
+
+  final String category;
+  final double spentLast30;
+  final double cut;
+  final String message;
+}
+
+class RescuePlan {
+  RescuePlan.fromJson(Map<String, dynamic> j)
+      : needsRescue = j['needs_rescue'] as bool,
+        shortfall = _d(j['shortfall']),
+        dailyLimit = _d(j['daily_limit']),
+        covered = j['covered'] as bool,
+        summary = j['summary'] as String,
+        steps = (j['steps'] as List).map((e) => RescueStep.fromJson(e as Map<String, dynamic>)).toList();
+
+  final bool needsRescue;
+  final double shortfall;
+  final double dailyLimit;
+  final bool covered;
+  final String summary;
+  final List<RescueStep> steps;
+}
+
+class ForecastInfo {
+  ForecastInfo.fromJson(Map<String, dynamic> j)
+      : horizonDays = (j['horizon_days'] as num).toInt(),
+        predictedSpend = _d(j['predicted_spend']),
+        low = _d(j['low']),
+        high = _d(j['high']),
+        projectedBalance = _d(j['projected_balance']),
+        belowReserve = j['below_reserve'] as bool;
+
+  final int horizonDays;
+  final double predictedSpend;
+  final double low;
+  final double high;
+  final double projectedBalance;
+  final bool belowReserve;
+}
+
 /// Random UUID v4 used as client_ref: one per form, so a double tap or a retry can never
 /// create the same transaction twice (backend answers 409).
 String newClientRef() {

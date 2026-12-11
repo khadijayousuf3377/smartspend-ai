@@ -66,6 +66,13 @@ def patch_category(transaction_id: UUID, data: CategoryPatchIn,
     return wallet.override_category(db, user, transaction_id, data.category_id)
 
 
+@router.post("/transactions/{transaction_id}/delete")
+def delete_expense(transaction_id: UUID, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """Delete one of the user's expenses and refund its amount to the balance."""
+    wallet.delete_expense(db, user, transaction_id)
+    return {"deleted": True}
+
+
 @router.post("/ai/categorize", response_model=CategorizeOut)
 def categorize_preview(data: CategorizeIn, _: User = Depends(require_user), db: Session = Depends(get_db)):
     """Preview the AI category while the user types (nothing is saved)."""

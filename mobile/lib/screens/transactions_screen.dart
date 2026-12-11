@@ -103,6 +103,29 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
   }
 
+  Future<void> _delete(TxItem tx) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete this expense?'),
+        content: Text('${tx.merchant} (${formatMoney(tx.amount)}) will be removed and the amount returned to your balance.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Delete', style: TextStyle(color: AppColors.red))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await context.read<Session>().api.post('/transactions/${tx.id}/delete', {});
+      widget.onChanged(); // every tab reloads, so the AI insights update too
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   Future<void> _add() async {
     final income = await showModalBottomSheet<bool>(
       context: context,
@@ -215,7 +238,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   children: [
                     for (final (i, tx) in entry.value.indexed) ...[
                       if (i > 0) const Divider(height: 1, color: AppColors.divider),
-                      _TxRow(tx: tx, onTagTap: () => _override(tx)),
+                      _TxRow(tx: tx, onTagTap: () => _override(tx), onDelete: () => _delete(tx)),
                     ],
                   ],
                 ),
@@ -245,9 +268,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 }
 
 class _TxRow extends StatelessWidget {
-  const _TxRow({required this.tx, required this.onTagTap});
+  const _TxRow({required this.tx, required this.onTagTap, required this.onDelete});
   final TxItem tx;
   final VoidCallback onTagTap;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -291,6 +315,15 @@ class _TxRow extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: tx.isIncome ? const Color(0xFF15803D) : AppColors.text)),
+          if (!tx.isIncome)
+            IconButton(
+              tooltip: 'Delete expense',
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+              icon: const Icon(Icons.delete_outline, size: 20, color: AppColors.muted),
+              onPressed: onDelete,
+            ),
         ],
       ),
     );

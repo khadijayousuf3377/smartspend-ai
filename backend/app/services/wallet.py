@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -163,6 +163,18 @@ def override_category(db: Session, user: User, transaction_id: UUID, category_id
     db.commit()
     db.refresh(tx)
     return tx_out(tx)
+
+
+def delete_expense(db: Session, user: User, transaction_id: UUID) -> None:
+    """Delete an expense and give its amount back to the wallet balance."""
+    tx = get_own_transaction(db, user, transaction_id)
+    if tx.tx_type != "EXPENSE":
+        raise AppError(400, "NOT_AN_EXPENSE", "Only expenses can be deleted.")
+    profile = _lock_profile(db, user)
+    profile.current_balance = profile.current_balance + tx.amount
+    db.execute(delete(CategoryOverride).where(CategoryOverride.transaction_id == tx.transaction_id))
+    db.delete(tx)
+    db.commit()
 
 
 def summary(db: Session, user: User) -> WalletSummaryOut:
