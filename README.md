@@ -1,3 +1,9 @@
+---
+title: SmartSpend
+sdk: docker
+app_port: 7860
+---
+
 # SmartSpend AI
 
 **A simulated digital wallet with AI spending coaching.** Final Year Project, COMSATS University Islamabad, Wah Campus.
@@ -9,9 +15,9 @@ SmartSpend lets a user record income and expenses in a practice wallet (no real 
 ## Architecture
 
 ```
-Flutter app (Android)  ──HTTPS/JSON──▶  FastAPI backend  ──SQL──▶  Supabase PostgreSQL
-                                            │
-                                            └── AI adapters (categorizer, with rule-based fallback)
+Flutter app (Android)  â”€â”€HTTPS/JSONâ”€â”€â–¶  FastAPI backend  â”€â”€SQLâ”€â”€â–¶  Supabase PostgreSQL
+                                            â”‚
+                                            â””â”€â”€ AI adapters (categorizer, with rule-based fallback)
 ```
 
 | Layer | Tech |
@@ -30,10 +36,10 @@ Flutter app (Android)  ──HTTPS/JSON──▶  FastAPI backend  ──SQL─�
 - Add income and expenses; live balance; searchable, filterable transaction history
 - AI expense categorization (Food, Transport, Shopping, Bills, Education, Other), with "You set" overrides
 - Admin view: user list
-- The app wakes the free-tier cloud server automatically and shows a "Waking up the server…" screen
+- The app wakes the free-tier cloud server automatically and shows a "Waking up the serverâ€¦" screen
 
 **Planned**
-- Spending Health Score (0–100) with explanation
+- Spending Health Score (0â€“100) with explanation
 - Pre-purchase simulator ("Can I buy it?": Green / Yellow / Red)
 - Rescue Plan that trims only flexible budgets, never bills or the emergency reserve
 - Unusual-transaction detection, spending forecasts, an in-app assistant, admin analytics
@@ -71,7 +77,7 @@ flutter run                                                     # uses the cloud
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000     # emulator + local backend
 flutter build apk --release     # -> build\app\outputs\flutter-apk\app-release.apk
 ```
-In the app, ⚙ **Server address** switches between the cloud server and a local laptop.
+In the app, âš™ **Server address** switches between the cloud server and a local laptop.
 
 **ML (categorizer)**
 ```powershell
@@ -83,7 +89,7 @@ Results compared with the baselines: [docs/ml_reports/categorization_baselines.m
 ## Repository layout
 
 ```
-backend/   FastAPI app (routers → services → models/schemas), Alembic migrations, tests
+backend/   FastAPI app (routers â†’ services â†’ models/schemas), Alembic migrations, tests
 mobile/    Flutter app (smartspend_mobile)
 ml/        training code, merchant data, trained models
 docs/      guides, ML reports, test logs (one per step)
